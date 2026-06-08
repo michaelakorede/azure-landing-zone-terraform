@@ -1,0 +1,9 @@
+environment = "dev"
+location    = "eastus"
+project     = "alz"
+
+tags = {
+  owner      = "cloud-platform"
+  costCenter = "portfolio"
+}
+
