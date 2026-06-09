@@ -1,0 +1,87 @@
+name: Deploy Landing Zone
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment name
+        required: true
+        default: dev
+      location:
+        description: Azure region
+        required: true
+        default: eastus
+      project:
+        description: Short project prefix
+        required: true
+        default: alz
+      enable_bastion:
+        description: Deploy Azure Bastion
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      auto_apply:
+        description: Apply Terraform after planning
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  TF_VAR_environment: ${{ inputs.environment }}
+  TF_VAR_location: ${{ inputs.location }}
+  TF_VAR_project: ${{ inputs.project }}
+  TF_VAR_enable_bastion: ${{ inputs.enable_bastion }}
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Write Terraform backend config
+        run: |
+          cat > backend.hcl <<EOF
+          resource_group_name  = "${{ vars.TF_STATE_RESOURCE_GROUP }}"
+          storage_account_name = "${{ vars.TF_STATE_STORAGE_ACCOUNT }}"
+          container_name       = "${{ vars.TF_STATE_CONTAINER }}"
+          key                  = "${{ vars.TF_STATE_KEY }}"
+          EOF
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init
+        run: terraform init -backend-config=backend.hcl
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform plan
+        run: terraform plan -out landing-zone.tfplan
+
+      - name: Terraform apply
+        if: ${{ inputs.auto_apply == 'true' }}
+        run: terraform apply -auto-approve landing-zone.tfplan
+

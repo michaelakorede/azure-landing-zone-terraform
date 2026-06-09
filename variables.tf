@@ -22,6 +22,30 @@ variable "address_space" {
   default     = ["10.40.0.0/16"]
 }
 
+variable "key_vault_name" {
+  description = "Optional globally unique Key Vault name. Leave null to generate one."
+  type        = string
+  default     = null
+}
+
+variable "log_retention_in_days" {
+  description = "Retention period for the Log Analytics workspace."
+  type        = number
+  default     = 30
+}
+
+variable "enable_key_vault_diagnostics" {
+  description = "Send Key Vault audit logs and metrics to Log Analytics."
+  type        = bool
+  default     = true
+}
+
+variable "enable_bastion" {
+  description = "Deploy Azure Bastion into AzureBastionSubnet. Disabled by default to control cost."
+  type        = bool
+  default     = false
+}
+
 variable "subnets" {
   description = "Subnet definitions for the landing zone hub network."
   type = map(object({
@@ -48,4 +72,3 @@ variable "tags" {
     costCenter = "portfolio"
   }
 }
-

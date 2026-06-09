@@ -2,8 +2,11 @@ environment = "dev"
 location    = "eastus"
 project     = "alz"
 
+log_retention_in_days          = 30
+enable_key_vault_diagnostics   = true
+enable_bastion                 = false
+
 tags = {
   owner      = "cloud-platform"
   costCenter = "portfolio"
 }
-

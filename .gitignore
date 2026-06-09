@@ -4,6 +4,7 @@
 *.tfstate.*
 *.tfvars
 *.tfplan
+backend.hcl
 crash.log
 override.tf
 override.tf.json
@@ -14,10 +15,10 @@ override.tf.json
 .env
 .env.*
 !.env.example
+.deploy.env
 
 # OS/editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
